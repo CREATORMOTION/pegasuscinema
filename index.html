@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pegasus Cinema</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+            position: relative;
+        }
+
+        .logo {
+            text-align: right;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Banner Slideshow */
+        .banner-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .banner-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .banner-slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .banner-slide.prev {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        /* Background images untuk setiap slide dengan overlay gradient */
+        .banner-slide:nth-child(1) {
+            background: 
+                linear-gradient(45deg, rgba(0,0,0,0.6), rgba(255,215,0,0.1)),
+                url('b1.jpg') center/cover;
+        }
+
+        .banner-slide:nth-child(2) {
+            background: 
+                linear-gradient(135deg, rgba(0,0,0,0.6), rgba(255,165,0,0.2)),
+                url('b2.jpg') center/cover;
+        }
+
+        .banner-slide:nth-child(3) {
+            background: 
+                linear-gradient(-45deg, rgba(0,0,0,0.6), rgba(255,20,147,0.1)),
+                url('b5.jpg') center/cover;
+        }
+
+        .banner-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 2;
+            animation: slideInContent 1s ease-out;
+        }
+
+        .banner-slide.active .banner-content {
+            animation: slideInContent 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes slideInContent {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -30%);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .banner-title {
+            font-size: 3.5rem;
+            color: #FFD700;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.8);
+            margin-bottom: 1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .banner-subtitle {
+            font-size: 1.3rem;
+            color: #ffffff;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
+            margin-bottom: 2rem;
+        }
+
+        /* Banner Navigation Dots */
+        .banner-dots {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 3;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background-color: #FFD700;
+            transform: scale(1.3);
+        }
+
+        /* Search Bar */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 3rem auto;
+            padding: 0 1rem;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            border: 2px solid #FFD700;
+            border-radius: 50px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-bar:focus {
+            background-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Movie Grid */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .movie-card {
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(255, 215, 0, 0.3);
+            border-color: #FFD700;
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            border: 2px solid #FFD700;
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3);
+        }
+
+        .close {
+            color: #FFD700;
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #ffffff;
+        }
+
+        .modal-poster {
+            width: 200px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            float: left;
+            margin-right: 2rem;
+            margin-bottom: 1rem;
+            border: 2px solid #FFD700;
+        }
+
+        .modal-info h2 {
+            color: #FFD700;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-price {
+            font-size: 1.5rem;
+            color: #FFD700;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .modal-description {
+            color: #cccccc;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .buy-button {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #000000;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+        }
+
+        .buy-button:hover {
+            background: linear-gradient(45deg, #FFA500, #FFD700);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #000000;
+            text-align: center;
+            padding: 2rem;
+            border-top: 2px solid #FFD700;
+        }
+
+        .footer p {
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .movies-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .banner-container {
+                height: 500px;
+            }
+            
+            .banner-title {
+                font-size: 4.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .movies-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .banner-container {
+                height: 600px;
+            }
+            
+            .banner-title {
+                font-size: 5.5rem;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">Pegasus Cinema</div>
+    </header>
+
+    <!-- Banner Slideshow -->
+    <div class="banner-container">
+        <div class="banner-slide active">
+
+        </div>
+        <div class="banner-slide">
+        </div>
+        <div class="banner-slide">
+        </div>
+        
+        <!-- Navigation Dots -->
+        <div class="banner-dots">
+            <div class="dot active" onclick="currentSlideSet(0)"></div>
+            <div class="dot" onclick="currentSlideSet(1)"></div>
+            <div class="dot" onclick="currentSlideSet(2)"></div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+        <input type="text" class="search-bar" placeholder="Cari film favorit Anda..." id="searchInput">
+    </div>
+
+    <!-- Movies Grid -->
+    <div class="container">
+        <div class="movies-grid" id="moviesGrid">
+            <!-- Movies will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="movieModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <img id="modalPoster" class="modal-poster" src="" alt="">
+            <div class="modal-info">
+                <h2 id="modalTitle"></h2>
+                <div class="modal-price">Rp 10.000</div>
+                <p class="modal-description" id="modalDescription"></p>
+                <button class="buy-button" id="buyButton">Beli Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 CinemaGold | All Rights Reserved</p>
+    </footer>
+
+    <script>
+        // Movie data
+        const movies = [
+{
+    title: "Brave (2012)",
+    poster: "Brave_Poster.jpg",
+    description: "Merida, putri Skotlandia yang pemberani, menentang tradisi dan mengubah takdirnya sendiri."
+},
+{
+    title: "Cars (2006)",
+    poster: "cars1.jpg",
+    description: "Film animasi Pixar yang menceritakan petualangan Lightning McQueen, mobil balap yang terdampar di kota kecil dan belajar tentang persahabatan dan kerendahan hati."
+},
+{
+    title: "Cars 2 (2011)",
+    poster: "Cars2.jpg",
+    description: "Lightning McQueen dan Mater terlibat dalam petualangan internasional penuh aksi dan mata-mata di seluruh dunia."
+},
+{
+    title: "Cars 3 (2017)",
+    poster: "cars3.jpg",
+    description: "Lightning McQueen menghadapi generasi baru pebalap dan harus membuktikan bahwa dia masih bisa bersaing di trek balap."
+},
+{
+    title: "Coco (2017)",
+    poster: "Coco.jpg",
+    description: "Miguel, bocah yang bermimpi menjadi musisi, melakukan perjalanan ke Land of the Dead untuk mengungkap sejarah keluarganya."
+},
+{
+    title: "Elemental (2023)",
+    poster: "Elemental_final_poster.jpg",
+    description: "Kisah cinta antara Ember (api) dan Wade (air) di kota di mana elemen-elemen hidup berdampingan."
+},
+{
+    title: "Finding Dory (2016)",
+    poster: "finding dory.jpg",
+    description: "Dory mencari keluarganya dengan bantuan Nemo dan Marlin dalam petualangan yang mengharukan."
+},
+{
+    title: "Finding Nemo (2003)",
+    poster: "findingnemo.jpg",
+    description: "Petualangan Marlin, ikan badut yang mencari anaknya Nemo yang hilang di lautan luas."
+},
+{
+    title: "Incredibles 2 (2018)",
+    poster: "theincredibles2.jpg",
+    description: "Elastigirl memimpin kampanye untuk mengembalikan superhero, sementara Mr. Incredible mengurus anak-anak di rumah."
+},
+{
+    title: "Inside Out (2015)",
+    poster: "insideout.jpeg",
+    description: "Petualangan emosi-emosi di dalam kepala Riley, gadis 11 tahun yang pindah ke kota baru."
+},
+{
+    title: "Inside Out 2 (2024)",
+    poster: "InsideOut2.jpg",
+    description: "Riley memasuki masa remaja dan menghadapi emosi-emosi baru yang lebih kompleks."
+},
+{
+    title: "Lightyear (2022)",
+    poster: "Lightyear_Teaser_Poster.jpg",
+    description: "Asal-usul Buzz Lightyear, penjaga luar angkasa yang menginspirasi mainan dalam film Toy Story."
+},
+{
+    title: "Monsters, Inc. (2001)",
+    poster: "monstersinc.jpeg",
+    description: "Sulley dan Mike bekerja di perusahaan yang mengumpulkan teriakan anak-anak untuk energi kota monster."
+},
+{
+    title: "Monsters University (2013)",
+    poster: "monstersuniversity.jpg",
+    description: "Prequel yang menceritakan bagaimana Sulley dan Mike bertemu dan menjadi sahabat di universitas."
+},
+{
+    title: "Onward (2020)",
+    poster: "Onward_poster.jpg",
+    description: "Dua saudara elf remaja memulai petualangan magis untuk menghabiskan satu hari dengan ayah mereka yang telah meninggal."
+},
+{
+    title: "Ratatouille (2007)",
+    poster: "ratatouille.jpeg",
+    description: "Remy, seekor tikus yang bermimpi menjadi chef terkenal di Paris dan bekerja sama dengan seorang koki muda."
+},
+{
+    title: "Soul (2020)",
+    poster: "soul.jpg",
+    description: "Joe Gardner, guru musik yang bermimpi menjadi musisi jazz profesional, mengalami petualangan spiritual."
+},
+{
+    title: "The Incredibles (2004)",
+    poster: "the incredibles.jpg",
+    description: "Keluarga superhero yang harus menyembunyikan kekuatan mereka dan kembali beraksi untuk menyelamatkan dunia."
+},
+{
+    title: "Toy Story (1995)",
+    poster: "ToyStory1.jpg",
+    description: "Film animasi revolusioner yang menceritakan kehidupan rahasia mainan ketika pemiliknya tidak ada di rumah."
+},
+{
+    title: "Toy Story 2 (1999)",
+    poster: "toystory2.jpg",
+    description: "Woody diculik oleh kolektor mainan dan Buzz Lightyear memimpin misi penyelamatan yang epik."
+},
+{
+    title: "Toy Story 3 (2010)",
+    poster: "toystory3.jpg",
+    description: "Andy sudah dewasa dan mainan-mainannya menghadapi masa depan yang tidak pasti di tempat penitipan anak."
+},
+{
+    title: "Toy Story 4 (2019)",
+    poster: "ToyStory4.jpg",
+    description: "Woody bertemu kembali dengan Bo Peep dan menghadapi dilema antara kesetiaan pada pemiliknya dan kebebasan."
+},
+{
+    title: "Turning Red (2022)",
+    poster: "Poster_film_Turning_Red.jpg",
+    description: "Mei Lee, gadis 13 tahun yang berubah menjadi panda merah raksasa ketika terlalu bersemangat."
+},
+{
+    title: "Up (2009)",
+    poster: "Up.jpg",
+    description: "Carl Fredricksen mengikat ribuan balon ke rumahnya untuk pergi ke Amerika Selatan dan memenuhi janji pada istrinya."
+},
+{
+    title: "WALL·E (2008)",
+    poster: "WALL-E_poster.jpg",
+    description: "Robot pembersih sampah yang kesepian menemukan cinta dan menyelamatkan umat manusia."
+}
+        ];
+
+        let currentSlide = 0;
+        let filteredMovies = [...movies];
+        let slideInterval;
+
+        // Initialize the page
+        function init() {
+            displayMovies(filteredMovies);
+            startSlideshow();
+            setupEventListeners();
+        }
+
+        // Display movies in grid
+        function displayMovies(movieList) {
+            const grid = document.getElementById('moviesGrid');
+            grid.innerHTML = '';
+            
+            movieList.forEach((movie, index) => {
+                const movieCard = document.createElement('div');
+                movieCard.className = 'movie-card';
+                movieCard.innerHTML = `
+                    <img src="${movie.poster}" alt="${movie.title}" class="movie-poster" onerror="this.src='https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=450&fit=crop'; this.alt='Poster tidak tersedia';">
+                `;
+                movieCard.addEventListener('click', () => openModal(movie));
+                grid.appendChild(movieCard);
+            });
+        }
+
+        // Banner slideshow with smooth transitions
+        function startSlideshow() {
+            slideInterval = setInterval(() => {
+                nextSlide();
+            }, 5000); // Change slide every 5 seconds
+        }
+
+        function nextSlide() {
+            const slides = document.querySelectorAll('.banner-slide');
+            const dots = document.querySelectorAll('.dot');
+            
+            slides[currentSlide].classList.remove('active');
+            slides[currentSlide].classList.add('prev');
+            dots[currentSlide].classList.remove('active');
+            
+            currentSlide = (currentSlide + 1) % slides.length;
+            
+            slides[currentSlide].classList.remove('prev');
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+            
+            // Remove prev class after transition
+            setTimeout(() => {
+                slides.forEach(slide => slide.classList.remove('prev'));
+            }, 1200);
+        }
+
+        function currentSlideSet(n) {
+            const slides = document.querySelectorAll('.banner-slide');
+            const dots = document.querySelectorAll('.dot');
+            
+            // Clear interval and restart
+            clearInterval(slideInterval);
+            
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+            
+            currentSlide = n;
+            
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+            
+            // Restart slideshow
+            startSlideshow();
+        }
+
+        // Search functionality
+        function setupEventListeners() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                filteredMovies = movies.filter(movie => 
+                    movie.title.toLowerCase().includes(searchTerm)
+                );
+                displayMovies(filteredMovies);
+            });
+
+            // Modal close functionality
+            const modal = document.getElementById('movieModal');
+            const closeBtn = document.querySelector('.close');
+            
+            closeBtn.addEventListener('click', closeModal);
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        }
+
+        // Open modal
+        function openModal(movie) {
+            const modal = document.getElementById('movieModal');
+            const modalPoster = document.getElementById('modalPoster');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalDescription = document.getElementById('modalDescription');
+            const buyButton = document.getElementById('buyButton');
+
+            modalPoster.src = movie.poster;
+            modalPoster.alt = movie.title;
+            modalTitle.textContent = movie.title;
+            modalDescription.textContent = movie.description;
+
+            buyButton.onclick = () => {
+                const message = `Halo, saya ingin membeli ${movie.title} seharga Rp10.000`;
+                const whatsappUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+            };
+
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal
+        function closeModal() {
+            const modal = document.getElementById('movieModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Start the application
+        init();
+    </script>
+</body>
+</html>
